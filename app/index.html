@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-kvwb1UPt0VnIEjAdxvNXb+homkbuFM9U/YMaqcd3i1A='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>رحلة الأديان — التطبيق</title>
+<meta name="description" content="تطبيق زائر لمجمع الأديان بمصر القديمة: حجز موعد دخول وباقة، تذكرة برمز QR، خريطة ازدحام، وخدمات مثل الخزائن والدراجات والجراج وشحن السيارة. وجولة ثلاثية الأبعاد وواقع معزز، وصور وفيديو 11 محطة، وماسح QR، واستبيان وبلاغات، وصفحة رعاة، وأدوات عد المشاة ومحاكاة الطابور. واجهة عربية بألوان الرمل والطوبي تشبه تطبيقات حجز المتاحف والمعالم.">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: هادئ وعملي، تطبيق حجز حقيقي لمعلم تراثي
+   IDEA: تذكرة دخول مطبوعة لمتحف، بخرم وQR
+   PICTURE: التذكرة نفسها والخطوات هي الصورة
+   COLOUR/TYPE: رمل #F4EEE3، حبر #2B2420، طوبي #B5562F؛ Noto Kufi للعناوين وIBM Plex Sans Arabic للنص
+   LAYOUT: عمود واحد بعرض موبايل، شريط تنقل سفلي */
+:root{color-scheme:light dark;--bg:light-dark(#F4EEE3,#16120F);--card:light-dark(#FFFDF8,#221C18);--ink:light-dark(#2B2420,#F1E9DC);--mut:light-dark(#6B5B4E,#B9A894);--line:light-dark(#E4D9C6,#3A302A);--acc:light-dark(#B5562F,#E07A50);--accInk:#FFFFFF;--dark:light-dark(#2B2420,#0E0B09);--gold:#D9C29A;--ok:light-dark(#24563F,#8CC7A4);--okBg:light-dark(#DDEBE0,#1D3328);--warn:light-dark(#7A4A0C,#E9BE73);--warnBg:light-dark(#F6E4BF,#3A2C12);--bad:light-dark(#8E3F1F,#F09A7A);--badBg:light-dark(#F5D6C8,#3B1F14)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'IBM Plex Sans Arabic',system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Noto Kufi Arabic','IBM Plex Sans Arabic',sans-serif;line-height:1.3;margin:0;text-wrap:balance}
+button,input,select{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--dark);color:#F4EEE3;position:sticky;top:0;z-index:5}
+.topin{max-width:520px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand svg{flex:none}.brand{white-space:nowrap;display:flex;align-items:center;gap:10px;font-family:'Noto Kufi Arabic',sans-serif;font-weight:700;font-size:17px}
+.sync{font-size:12px;border:1px solid #6B5B4E;border-radius:20px;padding:3px 10px;color:var(--gold);white-space:nowrap}
+main{max-width:520px;margin:0 auto;padding:16px 16px 110px;display:flex;flex-direction:column;gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.mut{color:var(--mut);font-size:13px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.btn{min-height:46px;border:0;border-radius:12px;padding:0 16px;background:var(--acc);color:var(--accInk);font-weight:700;cursor:pointer;width:100%}
+.btn.out{background:transparent;border:1.5px solid var(--acc);color:var(--acc)}
+.btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn:focus-visible,.chip:focus-visible,.opt:focus-visible,.nav a:focus-visible,.step button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scroll-snap-type:x mandatory}
+.chip{flex:none;scroll-snap-align:start;min-height:44px;border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:6px 12px;cursor:pointer;text-align:center;line-height:1.3}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--accInk);font-weight:700}
+.chip:disabled{opacity:.4;cursor:not-allowed}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opt{display:block;width:100%;text-align:start;border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:12px 14px;cursor:pointer}
+.opt[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.tag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px;white-space:nowrap}
+.ok{background:var(--okBg);color:var(--ok)}.warn{background:var(--warnBg);color:var(--warn)}.bad{background:var(--badBg);color:var(--bad)}
+.step{display:flex;align-items:center;gap:10px}
+.step button{width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font-size:20px;cursor:pointer}
+.step b{min-width:28px;text-align:center;font-size:18px}
+input[type=text]{width:100%;min-height:46px;border:1.5px solid var(--line);border-radius:12px;padding:0 12px;background:var(--card);font-size:16px}
+.nav{position:fixed;bottom:0;inset-inline:0;background:var(--card);border-top:1px solid var(--line);z-index:5}
+.navin{max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:6px 4px 12px}
+.nav a{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:50px;justify-content:center;text-decoration:none;color:var(--mut);font-size:12px;border-radius:10px}
+.nav a[aria-current=page]{color:var(--acc);font-weight:700}
+.nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.ticket{background:var(--dark);color:#F4EEE3;border-radius:18px;padding:16px;position:relative}
+.ticket .perf{border-top:2px dashed #5A4A3F;margin:14px -16px}
+.ticket .perf::before,.ticket .perf::after{content:"";position:absolute;width:22px;height:22px;border-radius:50%;background:var(--bg);margin-top:-12px}
+.ticket .perf::before{right:-11px}.ticket .perf::after{left:-11px}
+.qr{background:#fff;border-radius:12px;padding:10px;width:max-content;margin:0 auto}
+.qr img,.qr canvas{display:block;width:180px;height:180px}
+.price{font-family:'Noto Kufi Arabic',sans-serif;font-weight:700;font-size:clamp(24px,7vw,30px);white-space:nowrap}
+.bar{height:8px;border-radius:5px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
+.zone{border-radius:12px;padding:10px;min-height:64px;display:flex;flex-direction:column;justify-content:space-between;font-size:13px;font-weight:700}
+.toast{position:fixed;bottom:92px;inset-inline:16px;max-width:488px;margin:0 auto;background:var(--dark);color:#F4EEE3;border-radius:12px;padding:12px 14px;font-size:14px;z-index:9;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none}
+.toast.on{opacity:1;transform:none}
+.sheet{position:fixed;inset:0;background:rgba(20,15,12,.55);display:none;align-items:flex-end;justify-content:center;z-index:10}
+.sheet.on{display:flex}
+.sheet>div{background:var(--card);width:100%;max-width:520px;border-radius:20px 20px 0 0;padding:18px 16px 26px;display:flex;flex-direction:column;gap:12px}
+@media(max-width:430px){#sync{display:none}}
+.note{font-size:12px;color:var(--mut);background:var(--card);border:1px dashed var(--line);border-radius:10px;padding:8px 10px}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:8px 4px;border-bottom:1px solid var(--line);text-align:start}td.n{text-align:end;white-space:nowrap}
+/* ===== إضافات رحلة الأديان: بنفس ألوان وحواف الموقع ===== */
+.x{--brick:var(--acc);--soft:var(--mut);--onb:#fff;display:flex;flex-direction:column;gap:14px}
+.x section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:0}.card .x section{border:0;padding:0}
+.x .two,.x .two>div{display:flex;flex-direction:column;gap:14px}
+.x h2,#dlg h2{font-size:18px;margin:0 0 8px}.x h3{font-size:15px;margin:0 0 6px}.x p,#dlg p{margin:0 0 10px}.x small,.x .s,#dlg small,#dlg .s{font-size:13px;color:var(--mut)}
+.x button,#dlg button{min-height:44px;border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:8px 14px;cursor:pointer;line-height:1.35}
+.x button[aria-pressed=true],.x button.go,#dlg button.go,#dlg button[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc);font-weight:700}
+.x button:disabled{opacity:.45;cursor:not-allowed}
+.x :focus-visible,#dlg :focus-visible,.tourc:focus-visible,.bk:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.x select,.x input:not([type=range]):not([type=file]),.x textarea{width:100%;min-height:46px;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;font:inherit;font-size:16px;color:inherit}
+.x input[type=range]{width:100%;height:44px;accent-color:var(--acc)}.x label{display:block;margin-block:0 12px}
+.x .row,#dlg .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-start}
+.x .list{list-style:none;margin:0;padding:0}.x .list>li{display:flex;gap:12px;align-items:flex-start;padding-block:12px;border-top:1px solid var(--line)}.x .list>li:first-child{border:0}.x .list>li>div:not(.plate){flex:1}
+.x .big{font-size:32px;font-weight:700;line-height:1.15;display:block}.x .kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:14px}
+.x .tap{min-height:112px;font-size:18px;flex:1}.x .tap .big{font-size:42px}.x .scroll{overflow-x:auto}.x .scroll td,.x .scroll th{white-space:nowrap}.x table.sp td:first-child{white-space:normal}
+.x .pic{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}.x .pic button{padding:0;overflow:hidden;text-align:start;display:flex;flex-direction:column}.x .pic img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}.x .pic img.v{aspect-ratio:16/9}.x .pic span{padding:8px 10px 10px;font-weight:600;font-size:14px}
+.x .tl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.x .tl button{font-size:14px}.x .chips{padding:10px 0}.x .chips button{flex:none}.x .ctl{margin-top:12px}.x .ctl p{margin-top:12px}
+.x .file{position:relative;overflow:hidden;margin:0;border:1.5px solid var(--line);border-radius:12px;min-height:44px;padding:9px 14px;cursor:pointer}.x .file input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}.x .file:focus-within{outline:3px solid var(--gold)}
+.x figure{margin:0}.x figure video{width:100%;display:block;border-radius:12px}.x figcaption{font-size:13px;color:var(--mut);padding-top:8px}
+.x .codes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.x .codes figure{background:#fff;border-radius:12px;padding:10px;text-align:center}.x .codes svg{width:100%;height:auto;display:block}.x .codes figcaption{color:#2B2420;font-weight:600;padding-top:4px}
+.stage{position:relative;height:min(54dvh,480px);background:linear-gradient(#b9d3dc,#efe0c6 62%,#dcc39b);border-radius:12px;overflow:hidden;touch-action:none}.stage video,.stage canvas,.stage .ov{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.stage canvas{cursor:grab}.stage .ov{object-fit:contain;pointer-events:none}.stage:has(.aim.off){height:180px}
+.lab{position:absolute;left:0;top:0;pointer-events:none;background:#2b2420e0;color:#fff;font-size:13px;line-height:1.3;padding:4px 9px;border-radius:6px;white-space:nowrap}
+.view{position:relative}.view.full{position:fixed;inset:0;z-index:20;background:#16120f}.view.full .stage{height:100dvh;border-radius:0}.x .out{position:absolute;top:12px;inset-inline-end:12px;z-index:3}
+.joy{position:absolute;inset-inline-start:14px;bottom:14px;width:112px;height:112px;border-radius:50%;background:#1c151266;border:2px solid #ffffff99;touch-action:none;z-index:2;cursor:grab}.joy i{position:absolute;inset:32px;border-radius:50%;background:#fffdf8e6;pointer-events:none}
+.stage .mini{inset:auto;top:10px;inset-inline-start:10px;width:96px;height:96px;border-radius:10px;border:2px solid #fff;pointer-events:none}
+.nearby{position:absolute;bottom:14px;inset-inline-end:10px;max-width:calc(100% - 148px);background:var(--card);border-radius:12px;padding:10px;display:flex;flex-wrap:wrap;gap:8px;z-index:2}.nearby:empty{display:none}.nearby b{flex-basis:100%}
+.stage .ld{position:absolute;inset:auto 0 50%;margin:auto;text-align:center;color:#2B2420;font-weight:700}
+.aim{position:absolute;inset:0;margin:auto;width:min(62%,250px);height:min(62%,250px);aspect-ratio:1;border:4px solid #fff;border-radius:18px;box-shadow:0 0 0 999px #0007;pointer-events:none}.aim.off{width:auto;height:auto;aspect-ratio:auto;border:0;border-radius:0;box-shadow:none;background:#2B2420;color:#F4EEE3;display:grid;place-items:center;text-align:center;padding:20px}
+.x .plates{display:flex;flex-wrap:wrap;gap:10px}.x .plate{width:calc(50% - 5px);height:96px;background:#fff;color:#2B2420;border:1px solid var(--line);border-radius:12px;display:grid;place-items:center;padding:12px;text-align:center;text-decoration:none;line-height:1.3;overflow:hidden}.x .plate img{max-width:100%;max-height:100%;object-fit:contain;min-height:0}.x .plate b{overflow-wrap:anywhere}.x .t0 .plate{width:100%;height:120px;font-size:20px}.x .plate.sm{flex:none;width:96px;height:60px;padding:6px;font-size:12px}.x .plate.free{background:none;border-style:dashed;border-color:var(--mut);color:var(--mut);font-size:14px}
+#dlg{border:0;padding:0;background:var(--card);color:var(--ink);border-radius:18px;width:min(920px,calc(100vw - 20px));max-height:calc(100dvh - 20px);overflow:auto}#dlg::backdrop{background:#000a}
+.stsheet .ph{background:#16120f}.stsheet .ph>img{width:100%;height:min(44dvh,420px);object-fit:cover;display:block}.stsheet .ph.tall>img{object-fit:contain}.stsheet .bd,.film .bd{padding:16px}@media(min-width:820px){.stsheet{display:grid;grid-template-columns:1.15fr 1fr}.stsheet .ph>img{height:min(70dvh,520px)}}
+#dlg .cr{font-size:12px;color:#cdbba6;padding:8px 14px;margin:0}.cr a{color:inherit}.gal{display:flex;gap:6px;overflow-x:auto;padding:0 14px 14px}#dlg .gal button{flex:none;padding:0;border:3px solid transparent;background:none;border-radius:10px;overflow:hidden;width:84px;height:66px}#dlg .gal button[aria-pressed=true]{border-color:#E07A50;background:none}.gal img{width:100%;height:100%;object-fit:cover;display:block}
+.film video{width:100%;max-height:58dvh;display:block;background:#000}.say{margin:0 0 12px;padding-inline-start:22px}.say li{padding:3px 6px;border-radius:6px}.say li.on{background:var(--line);font-weight:600}video::cue{font:500 14px/1.5 'IBM Plex Sans Arabic',sans-serif;background:#1c1512d9;color:#fff}
+.tourc{display:block;width:100%;padding:0;overflow:hidden;text-align:start;cursor:pointer}.tourc img{width:100%;aspect-ratio:16/8;object-fit:cover;display:block}.tourc span{display:block;padding:12px 16px 14px}.tourc small{display:block;color:var(--mut);font-size:13px;margin-top:2px}
+.bk{align-self:flex-start;color:var(--acc);font-weight:700;font-size:14px;min-height:32px;display:inline-flex;align-items:center}.tabl{text-decoration:none;color:inherit;display:grid;place-items:center}.tabl[aria-current=page]{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+
+.x .map{width:100%;height:auto;display:block;border-radius:12px;background:#f8f1e4}.map text{font-family:inherit}.map g[tabindex]{cursor:pointer}.map g:focus-visible{outline:3px solid #2b2420;outline-offset:2px}
+.x .slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.x .slots button,.x .grid3 button{padding:8px 4px}
+.x button.picked{display:grid;grid-template-columns:42% 1fr;padding:0;width:100%;text-align:start;border:2px solid var(--acc);overflow:hidden}.x .picked img{width:100%;height:100%;min-height:150px;object-fit:cover}.x .picked .tx{padding:12px 14px;display:flex;flex-direction:column;gap:6px;min-width:0}.x .picked .tx span{font-size:14px}.x .picked em{font-style:normal;font-weight:700;font-size:14px;color:var(--acc)}
+.x .th{flex:none;width:64px;height:64px;object-fit:cover;border-radius:10px}.x .list button.nm{border:0;background:none;padding:0;text-align:start;font-weight:700;text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--acc)}
+</style>
+<header class="top"><div class="topin">
+  <div class="brand"><svg width="30" height="30" viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="9" fill="none" stroke="#D9C29A" stroke-width="2"/><path d="M10 30V18l5-5 5 5v12M20 30V14l5-5 5 5v16M8 30h24" fill="none" stroke="#D9C29A" stroke-width="2" stroke-linejoin="round"/></svg>رحلة الأديان</div>
+  <div style="display:flex;gap:8px;align-items:center"><span class="sync" id="sync">جارٍ الاتصال…</span><button id="langBtn" class="sync" style="background:transparent;cursor:pointer;min-height:36px" aria-label="اللغة"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-3px;fill:none;stroke:currentColor;stroke-width:2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg> <span id="langName">العربية</span></button></div>
+</div></header>
+
+<main id="view" aria-live="polite"><div class="card">جارٍ تحميل التطبيق…</div></main>
+
+<nav class="nav" aria-label="التنقل"><div class="navin">
+  <a href="#home" data-v="home"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></svg>الرئيسية</a>
+  <a href="#book" data-v="book"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M12 14v4M10 16h4"/></svg>احجز</a>
+  <a href="#tickets" data-v="tickets"><svg viewBox="0 0 24 24"><path d="M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4z"/></svg>تذاكري</a>
+  <a href="#map" data-v="map"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/></svg>الخريطة</a>
+  <a href="#services" data-v="services"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>الخدمات</a>
+</div></nav>
+
+<dialog id="dlg" aria-label="المحطة"></dialog>
+<div class="toast" id="toast" role="status"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT"><div id="shBody"></div></div>
+
+<script src="qrcode.min.js"></script>
+<script src="qr.js"></script><script src="data.js"></script><script src="ar.js"></script><script src="extra.js"></script>
+<script>
+{
+const EN={"حجوزات هذا الجهاز فقط": "Bookings on this device only", "رحلة الأديان": "Religions Journey", "رحلة الأديان — التطبيق": "Religions Journey — App", "جارٍ الاتصال…": "Connecting…", "متزامن مع السحابة": "Synced", "محفوظ على هذا الجهاز": "On this device", "اللغة": "Language", "العربية": "العربية", "التنقل": "Navigation", "الرئيسية": "Home", "احجز": "Book", "تذاكري": "My tickets", "الخريطة": "Map", "الخدمات": "Services", "جارٍ تحميل التطبيق…": "Loading the app…", "جارٍ الترجمة…": "Translating…", "مجمع الأديان · مصر القديمة": "Religions Complex · Old Cairo", "احجز زيارتك بموعد، وادخل بلا طوابير": "Book a time slot and skip the queues", "تذكرة واحدة على هاتفك تفتح البوابة وكل المحطات: الكنائس والكنيس والجامع والمتحف وجولة الواقع المعزز.": "One ticket on your phone opens the gate and every stop: the churches, the synagogue, the mosque, the museum and the augmented-reality tour.", "احجز الآن": "Book now", "زيارتك القادمة": "Your next visit", "مؤكدة": "Confirmed", "المجمع الآن": "The complex now", "افتح خريطة الازدحام": "Open the crowd map", "خزائن الحقائب": "Luggage lockers", "عند مخرج المترو · # ج": "At the metro exit · EGP #", "الجراج والشحن": "Parking & charging", "احجز مكانًا · # ج/ساعة": "Reserve a space · EGP #/hour", "دراجة كهربائية": "E-bike", "# ج للرحلة": "EGP # per ride", "لوحة الحجوزات": "Bookings board", "الإشغال لكل موعد": "Occupancy per time slot", "الأسعار والسعات من النموذج الاقتصادي للبحث (السيناريو الأساسي). الدفع هنا تجريبي ولا يُخصم أي مبلغ.": "Prices and capacities come from the research's economic model (base scenario). Payment here is a demo and nothing is charged.", "هادئ": "Quiet", "متوسط": "Moderate", "مزدحم": "Busy", "حرج": "Critical", "مغلق": "Closed", "مغلق الآن": "Closed now", "مواعيد الزيارة من # ص حتى # م. احجز موعد الغد مبكرًا.": "Visiting hours are # AM to # PM. Book tomorrow's slot early.", "ابدأ بكنيس بن عزرا وأجّل الكنيسة المعلقة ساعة.": "Start at the Ben Ezra Synagogue and leave the Hanging Church for an hour later.", "الانتظار عند البوابة نحو # دقائق.": "The wait at the gate is about # minutes.", "وقت مناسب للزيارة الآن.": "A good time to visit now.", "احجز زيارتك": "Book your visit", "# اليوم": "# Day", "اليوم": "Today", "غدًا": "Tomorrow", "# عدد الزوار": "# Number of visitors", "# زائر": "# visitors", "مصري": "Egyptian", "الدخول مجاني": "Free entry", "أجنبي": "Foreign visitor", "رسم الموعد # ج": "Slot fee EGP #", "رسم الموعد # دولار": "Slot fee USD #", "# دولار": "USD #", "# دولار للاستخدام": "USD # per use", "# دولار للرحلة": "USD # per ride", "أنهِ الرحلة وادفع # دولار": "End ride and pay USD #", "الأسعار تظهر لـ": "Show prices for", "سائح أجنبي": "Foreign tourist", "# دولار + # ج": "USD # + EGP #", "أجنبي # دولار · مصري # ج": "Foreign USD # · Egyptian EGP #", "أجنبي # دولار + # ج · مصري # ج": "Foreign USD # + EGP # · Egyptian EGP #", "المدفوع: # دولار": "Paid: USD #", "المدفوع: # دولار + # ج": "Paid: USD # + EGP #", "أقل": "Fewer", "أكثر": "More", "# موعد الدخول": "# Entry time", "سعة # زائر لكل ساعة": "Capacity # visitors per hour", "متبقٍ #": "# left", "انتهى": "Past", "ممتلئ": "Full", "# الباقة": "# Package", "دخول بموعد فقط": "Timed entry only", "تذكرة دخول بموعد محدد عند بوابة مار جرجس": "Entry ticket with a set time at the Mar Girgis gate", "دخول + جولة الواقع المعزز": "Entry + augmented-reality tour", "# محطة بالعربية والإنجليزية على هاتفك": "# stops in Arabic and English on your phone", "التذكرة الذكية الموحدة": "Unified smart ticket", "دخول + AR + القاعة الغامرة + صورة تذكارية، برمز واحد": "Entry + AR + immersive dome + souvenir photo, with one code", "خصم #% على الخدمات": "#% off the extras", "وفّر #%": "Save #%", "أجنبي # ج · مصري # ج": "Foreign EGP # · Egyptian EGP #", "# أضف العرض الليلي؟": "# Add the night show?", "الإسقاط الضوئي على حصن بابليون · # مقعد لكل عرض": "Projection mapping on the Babylon Fortress · # seats per show", "بدون": "None", "# اسم صاحب الحجز": "# Name on the booking", "الاسم كما سيظهر على التذكرة": "Name as it will appear on the ticket", "الإجمالي": "Total", "دخول بموعد فقط — أجنبي × #": "Timed entry only — foreign × #", "دخول بموعد فقط — مصري × #": "Timed entry only — Egyptian × #", "دخول + جولة الواقع المعزز — أجنبي × #": "Entry + AR tour — foreign × #", "دخول + جولة الواقع المعزز — مصري × #": "Entry + AR tour — Egyptian × #", "التذكرة الذكية الموحدة — أجنبي × #": "Unified smart ticket — foreign × #", "التذكرة الذكية الموحدة — مصري × #": "Unified smart ticket — Egyptian × #", "العرض الليلي # PM × #": "Night show # PM × #", "المطلوب": "Amount due", "# ج": "EGP #", "أضف زائرًا واحدًا على الأقل": "Add at least one visitor", "اختر موعد الدخول": "Choose an entry time", "ادفع وأكّد الحجز": "Pay and confirm", "أكّد الحجز": "Confirm booking", "دفع تجريبي: لا يُطلب رقم بطاقة ولا يُخصم أي مبلغ.": "Demo payment: no card number is requested and nothing is charged.", "تأكيد الحجز": "Confirm booking", "التذكرة الذكية الموحدة · # زائر · العرض الليلي # PM": "Unified smart ticket · # visitors · night show # PM", "المبلغ": "Amount", "دفع تجريبي لعرض البحث. لا يُطلب رقم بطاقة ولا يُخصم أي مبلغ.": "Demo payment for the research presentation. No card number is requested and nothing is charged.", "ادفع وأكّد": "Pay and confirm", "رجوع": "Back", "الموعد امتلأ للتو، اختر موعدًا آخر": "That slot just filled up — choose another", "تم الحجز! تذكرتك جاهزة": "Booked! Your ticket is ready", "تعذر الحفظ على السحابة، الحجز محفوظ على هذا الجهاز": "Couldn't save to the cloud; the booking is saved on this device", "لا توجد حجوزات بعد.": "No bookings yet.", "احجز زيارتك الأولى": "Book your first visit", "رقم": "No.", "بوابة مار جرجس": "Mar Girgis gate", "أُلغي هذا الحجز": "This booking was cancelled", "الاسم:": "Name:", "الزوار: # مصري، # أجنبي": "Visitors: # Egyptian, # foreign", "العرض الليلي: لا": "Night show: no", "المدفوع: # ج": "Paid: EGP #", "يشمل: الدخول · جولة AR · القاعة الغامرة · صورة تذكارية": "Includes: entry · AR tour · immersive dome · souvenir photo", "يشمل: الدخول · جولة AR": "Includes: entry · AR tour", "إلغاء الحجز": "Cancel booking", "؟": "?", "سيُفرج عن # مقعد في موعد # PM. لا يمكن التراجع.": "# places at # PM will be released. This can't be undone.", "سيُفرج عن # مقعد في موعد # AM. لا يمكن التراجع.": "# places at # AM will be released. This can't be undone.", "نعم، ألغِ الحجز": "Yes, cancel it", "لا، ارجع": "No, go back", "أُلغي الحجز": "Booking cancelled", "الخريطة والازدحام": "Map & crowds", "مستويات الازدحام هنا محاكاة حسب ساعة اليوم وحجوزات التطبيق؛ في التشغيل الحقيقي تأتي من كاميرات العدّ.": "Crowd levels here are simulated from the time of day and app bookings; in real operation they come from the counting cameras.", "بوابة مار جرجس والساحة": "Mar Girgis gate & square", "الكنيسة المعلقة": "Hanging Church", "المتحف القبطي": "Coptic Museum", "كنيسة أبي سرجة": "Church of Abu Serga", "كنيس بن عزرا": "Ben Ezra Synagogue", "جامع عمرو بن العاص": "Mosque of Amr ibn al-As", "سوق الفسطاط": "Fustat market", "مركز الزوار": "Visitor centre", "مسار مقترح يتجنب الزحام": "Suggested route that avoids crowds", "الكنيسة المعلقة (بعد ساعة)": "Hanging Church (an hour later)", "واي فاي المجمع المجاني": "Free complex Wi-Fi", "متصل": "Connected", "غير متصل": "Not connected", "شبكة مجانية برعاية شركة اتصالات": "Free network sponsored by a telecom company", "اتصل الآن": "Connect now", "قطع الاتصال": "Disconnect", "متصل بالشبكة المجانية": "Connected to the free network", "تم قطع الاتصال": "Disconnected", "خزانة الحقائب": "Luggage locker", "# ج للاستخدام": "EGP # per use", "عند المترو": "At the metro", "خزانة رقم # · الرمز #": "Locker # · code #", "مخرج مترو مار جرجس · منذ # PM": "Mar Girgis metro exit · since # PM", "مخرج مترو مار جرجس · منذ # AM": "Mar Girgis metro exit · since # AM", "مركز الزوار · منذ # PM": "Visitor centre · since # PM", "مركز الزوار · منذ # AM": "Visitor centre · since # AM", "افتح الخزانة": "Open locker", "أنهِ الاستخدام": "End use", "تم حجز الخزانة": "Locker reserved", "فُتح باب الخزانة رقم #": "Locker # is open", "انتهى استخدام الخزانة": "Locker released", "خزانة حقائب — مخرج مترو مار جرجس": "Luggage locker — Mar Girgis metro exit", "خزانة حقائب — مركز الزوار": "Luggage locker — visitor centre", "إلى متحف الحضارة وعين الصيرة": "To the Museum of Civilization and Ain El-Sira", "افتح دراجة": "Unlock a bike", "رحلتك جارية · دراجة B# · # دقيقة": "Ride in progress · bike B# · # min", "أنهِ الرحلة وادفع # ج": "End ride and pay EGP #", "فُتح قفل الدراجة، رحلة سعيدة": "Bike unlocked — enjoy the ride", "انتهت الرحلة": "Ride ended", "رحلة دراجة كهربائية": "E-bike ride", "صورك من نقاط التصوير": "Your photos from the photo points", "تُحذف الصور غير المشتراة تلقائيًا": "Photos not bought are deleted automatically", "البرج الروماني": "Roman tower", "ساحة الجامع": "Mosque square", "مشتراة": "Bought", "تم شراء الصورة": "Photo bought", "صورة تذكارية — البرج الروماني": "Souvenir photo — Roman tower", "صورة تذكارية — الكنيسة المعلقة": "Souvenir photo — Hanging Church", "صورة تذكارية — ساحة الجامع": "Souvenir photo — Mosque square", "زيارة افتراضية": "Virtual visit", "جولة كاملة من نموذج HBIM": "A full tour built from the HBIM model", "مجسم مطبوع": "Printed model", "البرج الروماني · تشطيب يدوي": "Roman tower · hand-finished", "تذكرة زيارة افتراضية": "Virtual visit ticket", "مجسم مطبوع — البرج الروماني": "Printed model — Roman tower", "تذكرة شاتل": "Shuttle ticket", "تم: تذكرة زيارة افتراضية": "Done: virtual visit ticket", "تم: مجسم مطبوع — البرج الروماني": "Done: printed model — Roman tower", "تم: تذكرة شاتل": "Done: shuttle ticket", "الجراج والشحن والشاتل": "Parking, charging & shuttle", "افتح": "Open", "مشترياتي": "My purchases", "الجراج الآلي": "Automated garage", "# مكان · # ج/ساعة": "# spaces · EGP #/hour", "المدة": "Duration", "اختر وقت الوصول": "Choose an arrival time", "احجز مكانًا · # ج": "Reserve a space · EGP #", "تم حجز مكان في الجراج": "Garage space reserved", "# ساعات · المتوقع # ج · رمز الدخول": "# hours · estimated EGP # · entry code", "اطلب سيارتي": "Bring my car", "إلغاء": "Cancel", "الروبوت يُحضر سيارتك، جاهزة خلال # دقائق": "The robot is fetching your car — ready in # minutes", "أُلغي حجز الجراج": "Garage reservation cancelled", "شحن السيارة الكهربائية": "EV charging", "# / # ج لكل ك.و.س": "EGP # / # per kWh", "شحن عادي": "Standard charge", "شحن سريع": "Fast charge", "بدأ الشحن": "Charging started", "شاحن عادي · محاكاة": "Standard charger · simulation", "شاحن سريع · محاكاة": "Fast charger · simulation", "أوقف الشحن وادفع # ج": "Stop charging and pay EGP #", "اكتمل — ادفع # ج": "Complete — pay EGP #", "تم الدفع": "Paid", "شحن # ك.و.س": "Charging # kWh", "الشاتل الكهربائي": "Electric shuttle", "الجراج ← مركز الزوار ← بوابة مار جرجس ← جامع عمرو": "Garage → visitor centre → Mar Girgis gate → Mosque of Amr", "الرحلة التالية بعد # دقائق": "Next departure in # minutes", "اشترِ تذكرة شاتل": "Buy a shuttle ticket", "الشحن هنا محاكاة تتقدم #% كل # ثوانٍ، والسعة # ك.و.س لكل #%.": "Charging here is a simulation that advances #% every # seconds, at # kWh per #%.", "حجوزات هذا الجهاز فقط — سجّل الدخول لرؤية كل الحجوزات": "Bookings on this device only — sign in to see all bookings", "كل حجوزات مستخدمي التطبيق، تتحدث لحظيًا": "All app users' bookings, updated live", "العرض الليلي": "Night show", "حجوزات الجراج": "Garage bookings", "اختر اللغة": "Choose a language", "أو اكتب أي لغة أخرى": "Or type any other language", "مثال: Swahili أو 한국어 أو हिन्दी": "e.g. Swahili, 한국어 or हिन्दी", "ترجم التطبيق": "Translate the app", "جارٍ تجهيز اللغة…": "Preparing the language…", "العربية والإنجليزية جاهزتان. أي لغة أخرى يترجمها Claude عند أول استخدام، وتُحفظ الترجمة لكل الزوار.": "Arabic and English are built in. Any other language is translated by Claude the first time it's used, and saved for every visitor.", "إغلاق": "Close", "الترجمة لأي لغة تحتاج تسجيل الدخول إلى Claude": "Translating to other languages needs a Claude sign-in", "الترجمة لهذه اللغة تحتاج تسجيل الدخول إلى Claude": "This language needs a Claude sign-in", "لم أتعرف على هذه اللغة، جرّب اسمًا آخر": "Language not recognised — try another name", "الترجمة متوقفة مؤقتًا، حاول بعد قليل": "Translation paused — try again shortly", "تعذرت الترجمة": "Translation failed", "الدخول # AM – # AM · بوابة مار جرجس": "Entry # AM – # AM · Mar Girgis gate", "الدخول # AM – # PM · بوابة مار جرجس": "Entry # AM – # PM · Mar Girgis gate", "العرض الليلي: # AM": "Night show: # AM", "العرض الليلي # AM × #": "Night show # AM × #", "التذكرة الذكية الموحدة · # زائر · العرض الليلي # AM": "Unified smart ticket · # visitors · night show # AM", "الدخول # PM – # AM · بوابة مار جرجس": "Entry # PM – # AM · Mar Girgis gate", "الدخول # PM – # PM · بوابة مار جرجس": "Entry # PM – # PM · Mar Girgis gate", "العرض الليلي: # PM": "Night show: # PM", "دخول بموعد فقط · # زائر — اضغط لعرض رمز الدخول": "Timed entry only · # visitors — tap to show your entry code", "دخول بموعد فقط · # زائر": "Timed entry only · # visitors", "دخول بموعد فقط · # زائر · العرض الليلي # AM": "Timed entry only · # visitors · night show # AM", "دخول بموعد فقط · # زائر · العرض الليلي # PM": "Timed entry only · # visitors · night show # PM", "دخول + جولة الواقع المعزز · # زائر — اضغط لعرض رمز الدخول": "Entry + augmented-reality tour · # visitors — tap to show your entry code", "دخول + جولة الواقع المعزز · # زائر": "Entry + augmented-reality tour · # visitors", "دخول + جولة الواقع المعزز · # زائر · العرض الليلي # AM": "Entry + augmented-reality tour · # visitors · night show # AM", "دخول + جولة الواقع المعزز · # زائر · العرض الليلي # PM": "Entry + augmented-reality tour · # visitors · night show # PM", "التذكرة الذكية الموحدة · # زائر — اضغط لعرض رمز الدخول": "Unified smart ticket · # visitors — tap to show your entry code", "التذكرة الذكية الموحدة · # زائر": "Unified smart ticket · # visitors"};
+/* ===== الأسعار والسعات من النموذج الاقتصادي — السيناريو الأساسي ===== */
+const P={entry:{fr:0,eg:0,usd:100},ar:{fr:0,eg:100,usd:9},dome:{fr:0,eg:150,usd:11},photo:{fr:0,eg:75,usd:6},show:{fr:0,eg:150,usd:17},locker:75,bike:60,shuttle:25,park:10,evN:3.4,evF:6.55,virt:300,model:{fr:0,eg:300,usd:19}};
+const SVC={locker:[75,1.5],bike:[60,1],shuttle:[25,.5],photo:[75,6],virt:[300,6],model:[300,19]};
+const tourist=()=>(W.who||(LANG.code==='ar'?'eg':'fr'))==='fr';
+const pay=k=>tourist()?[0,SVC[k][1]]:[SVC[k][0],0];
+const tag=k=>money(...pay(k));
+const whoSw=()=>`<section class="card"><b>الأسعار تظهر لـ</b><div class="grid2" style="margin-top:8px"><button class="chip" data-who="eg" aria-pressed="${!tourist()}">مصري</button><button class="chip" data-who="fr" aria-pressed="${tourist()}">سائح أجنبي</button></div></section>`;
+const BUNDLE_OFF=0.15; // خصم الباقة الموحدة — افتراض
+const CAP=1200, SHOW_CAP=300, GARAGE=300;
+const SLOTS=['09:00','10:00','11:00','12:00','13:00','14:00','15:00','16:00','17:00'];
+const SHOWS=['19:00','21:00'];
+const PKGS=[
+ {id:'entry',name:'دخول بموعد فقط',desc:'تذكرة دخول بموعد محدد عند بوابة مار جرجس',parts:['entry']},
+ {id:'ar',name:'دخول + جولة الواقع المعزز',desc:'11 محطة بالعربية والإنجليزية على هاتفك',parts:['entry','ar']},
+ {id:'smart',name:'التذكرة الذكية الموحدة',desc:'دخول + AR + القاعة الغامرة + صورة تذكارية، برمز واحد',parts:['entry','ar','dome','photo'],bundle:true}
+];
+const ZONES=[['بوابة مار جرجس والساحة',1.15,2],['الكنيسة المعلقة',1.3,1],['المتحف القبطي',.9,1],['كنيسة أبي سرجة',.75,1],['كنيس بن عزرا',.5,1],['جامع عمرو بن العاص',.85,2],['سوق الفسطاط',1,1],['مركز الزوار',.6,1]];
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Math.round(n).toLocaleString('en-US');
+const pad=n=>String(n).padStart(2,'0');
+const dkey=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parseKey=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
+const LOC=()=>LANG.code==='ar'?'ar-EG-u-nu-latn':LANG.code;
+const dname=(k,o)=>{try{return parseKey(k).toLocaleDateString(LOC(),o||{weekday:'long',day:'numeric',month:'long'})}catch(e){return k}};
+const t12=t=>{const h=+t.slice(0,2);if(LANG.code==='ar')return (h%12||12)+':'+t.slice(3)+(h<12?' ص':' م');try{return new Date(2000,0,1,h,+t.slice(3)).toLocaleTimeString(LOC(),{hour:'numeric',minute:'2-digit'})}catch(e){return t}};
+const uidGen=()=>Math.random().toString(36).slice(2,8).toUpperCase();
+
+
+/* ===== الترجمة: العربية الأصل، الإنجليزية مدمجة، وأي لغة أخرى يترجمها Claude عند الطلب ===== */
+const LANGS=[['ar','العربية','rtl'],['en','English','ltr']];
+let LANG={code:'ar',name:'العربية',dir:'rtl'};
+const DICT={en:EN};
+try{const l=JSON.parse(localStorage.getItem('rihla-lang')||'null');if(l&&l.code)LANG=l}catch(e){}
+function loadDict(code){if(DICT[code]&&code==='en')return;try{const d=JSON.parse(localStorage.getItem('rihla-i18n-'+code)||'null');if(d)DICT[code]=Object.assign(DICT[code]||{},d)}catch(e){}}
+loadDict(LANG.code);
+const AR=/[؀-ۿ]/;
+const missing=new Set();
+function tr(s){const core=s.trim();if(!core||!AR.test(core)||LANG.code==='ar')return s;
+  const nums=[];const k=core.replace(/\d[\d,.:]*/g,m=>{nums.push(m);return '#'});
+  const d=DICT[LANG.code];if(!d||d[k]==null){missing.add(k);queueTr();return s}
+  let i=0;const out=d[k].replace(/#/g,()=>nums[i++]??'');return s.replace(core,out)}
+function i18n(root){if(LANG.code==='ar')return;
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);const ns=[];while(w.nextNode())ns.push(w.currentNode);
+  for(const n of ns){if(n.parentElement&&n.parentElement.closest('[translate=no]'))continue;if(n._o==null)n._o=n.nodeValue;n.nodeValue=tr(n._o)}
+  root.querySelectorAll&&root.querySelectorAll('[placeholder],[aria-label]').forEach(el=>{for(const a of ['placeholder','aria-label']){if(!el.hasAttribute(a))continue;const o=el.getAttribute('data-o-'+a)??el.getAttribute(a);el.setAttribute('data-o-'+a,o);el.setAttribute(a,tr(o))}})}
+function i18nAll(){for(const el of [document.querySelector('.top'),document.querySelector('.nav'),$('#view')])i18n(el);document.title=LANG.code==='ar'?'رحلة الأديان — التطبيق':tr('رحلة الأديان — التطبيق')}
+function untranslate(){for(const el of [document.querySelector('.top'),document.querySelector('.nav')]){const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);while(w.nextNode()){const n=w.currentNode;if(n._o!=null)n.nodeValue=n._o}el.querySelectorAll('[data-o-aria-label]').forEach(x=>x.setAttribute('aria-label',x.getAttribute('data-o-aria-label')))}}
+let sample=null,trBusy=false,trTimer=null;
+function queueTr(){clearTimeout(trTimer);trTimer=setTimeout(runTr,350)}
+async function runTr(){if(trBusy||!missing.size||LANG.code==='ar')return;
+  if(!sample){if(LANG.code!=='en'){showTrState('الترجمة لهذه اللغة تحتاج تسجيل الدخول إلى Claude')}missing.clear();return}
+  trBusy=true;showTrState('جارٍ الترجمة…');
+  const keys=[...missing].slice(0,90);keys.forEach(k=>missing.delete(k));
+  try{const v=await sample.json(`You translate the user interface of a visitor mobile app for the Religions Complex (مجمع الأديان) in Old Cairo, Egypt, from Arabic into ${LANG.name}.
+Rules: translate every string naturally and briefly for app buttons and labels. Each "#" stands for a number: keep exactly the same count of "#" in each translation, in the natural position. Use the usual names of the sites in ${LANG.name} (e.g. the Hanging Church, Coptic Museum, Church of Abu Serga, Ben Ezra Synagogue, Mosque of Amr ibn al-As, Babylon Fortress, Fustat market, Mar Girgis metro). "ج" means Egyptian pounds (EGP).
+Return only JSON: {"t": {"<arabic string>": "<translation>"}} with every input string as a key.
+Strings: ${JSON.stringify(keys)}`,{modelTier:'quick'});
+    const t=v&&v.t||{};const d=DICT[LANG.code]=DICT[LANG.code]||{};
+    for(const k of keys){if(typeof t[k]==='string'&&(t[k].match(/#/g)||[]).length===(k.match(/#/g)||[]).length)d[k]=t[k];else d[k]=k}
+    try{localStorage.setItem('rihla-i18n-'+LANG.code,JSON.stringify(d))}catch(e){}
+    if(cloud&&LANG.code!=='en')db.doc('i18n/'+LANG.code).set({t:d}).catch(()=>{});
+  }catch(e){keys.forEach(k=>{(DICT[LANG.code]=DICT[LANG.code]||{})[k]=k});showTrState(e&&e.code==='rate_limited'?'الترجمة متوقفة مؤقتًا، حاول بعد قليل':'تعذرت الترجمة')}
+  trBusy=false;showTrState('');i18nAll();if($('#sheet').classList.contains('on'))i18n($('#shBody'));if(missing.size)queueTr()}
+function showTrState(m){const e=$('#langName');e.textContent=m||LANG.name}
+async function setLang(l){LANG=l;try{localStorage.setItem('rihla-lang',JSON.stringify(l))}catch(e){}
+  document.documentElement.lang=l.code;document.documentElement.dir=l.dir||'ltr';loadDict(l.code);
+  if(cloud&&l.code!=='ar'&&l.code!=='en'){try{const sn=await db.doc('i18n/'+l.code).get();if(sn.exists){DICT[l.code]=Object.assign({},sn.data().t||{},DICT[l.code]||{})}}catch(e){}}
+  untranslate();showTrState('');render();i18nAll()}
+function langSheet(){sheet(`<h2 id="shT" style="font-size:20px">اختر اللغة</h2><div class="grid3">${LANGS.map(([c,n,d])=>`<button class="chip" data-lc="${c}" data-ln="${esc(n)}" data-ld="${d}" aria-pressed="${c===LANG.code}" lang="${c}">${esc(n)}</button>`).join('')}</div>
+  <button class="btn ghost" data-close>إغلاق</button>`)}
+$('#langBtn').addEventListener('click',langSheet);
+
+/* ===== الحالة ===== */
+const LS='rihla-v1';
+const blank=()=>({tickets:[],svc:{locker:null,bike:null,garage:null,charge:null,wifi:false},orders:[]});
+let mine=blank();
+try{const s=localStorage.getItem(LS);if(s)mine=Object.assign(blank(),JSON.parse(s))}catch(e){}
+let allItems=[]; // كل الحجوزات، لبوابة الدخول
+let counts={}; // date|slot -> visitors, date|show|t -> seats, date|garage -> cars
+let db=null, uid=null, cloud=false;
+const W={date:dkey(new Date()),slot:null,eg:1,fr:0,pkg:'smart',show:null,name:''};
+
+function recountLocal(){counts={};addCounts(mine.tickets);const g=mine.svc&&mine.svc.garage;if(g)counts[g.date+'|garage']=1}
+function addCounts(list){for(const t of list||[]){if(t.status!=='active')continue;const n=(t.eg||0)+(t.fr||0);counts[t.date+'|'+t.slot]=(counts[t.date+'|'+t.slot]||0)+n;if(t.show)counts[t.date+'|show|'+t.show]=(counts[t.date+'|show|'+t.show]||0)+n}}
+recountLocal();
+
+let q=Promise.resolve();
+function save(){
+  try{localStorage.setItem(LS,JSON.stringify(mine))}catch(e){}
+  if(!cloud)return;
+  const snapMine=JSON.parse(JSON.stringify(mine));
+  const pub={items:mine.tickets.map(t=>({id:t.id,date:t.date,slot:t.slot,eg:t.eg,fr:t.fr,pkg:t.pkg,show:t.show||null,status:t.status,at:t.at})),garage:mine.svc.garage?{date:mine.svc.garage.date}:null};
+  q=q.then(()=>db.collection('data/users/'+uid).doc('state').set(snapMine)).then(()=>db.doc('bookings/'+uid).set(pub)).catch(()=>toast('تعذر الحفظ على السحابة، الحجز محفوظ على هذا الجهاز'));
+}
+function setSync(){const e=$('#sync');e.textContent=cloud?'متزامن مع السحابة':'محفوظ على هذا الجهاز';i18n(e)}
+
+/* ===== حساب السعر ===== */
+function unit(part,who){return P[part][who]}
+const money=(e,u)=>[u?u.toLocaleString('en-US',{maximumFractionDigits:2})+' دولار':'',e||!u?fmt(e)+' ج':''].filter(Boolean).join(' + ');
+const usdOf=pk=>{const u=pk.parts.reduce((a,p)=>a+(P[p].usd||0),0);const f=P.entry.usd;return pk.bundle?f+Math.round((u-f)*(1-BUNDLE_OFF)):u};
+function quote(w){
+  const pk=PKGS.find(p=>p.id===w.pkg);const lines=[];let tot=0,usd=0;
+  for(const who of ['fr','eg']){const n=w[who];if(!n)continue;
+    let s=pk.parts.reduce((a,p)=>a+unit(p,who),0);if(pk.bundle)s=Math.round(s*(1-BUNDLE_OFF)/5)*5;
+    lines.push([pk.name+' — '+(who==='fr'?'أجنبي':'مصري')+' × '+n,s*n,who==='fr'?usdOf(pk)*n:0]);tot+=s*n;if(who==='fr')usd+=usdOf(pk)*n;
+    if(w.show){lines.push(['العرض الليلي '+t12(w.show)+' × '+n,P.show[who]*n,who==='fr'?P.show.usd*n:0]);tot+=P.show[who]*n;if(who==='fr')usd+=P.show.usd*n}}
+  return {lines,tot,usd};
+}
+function left(date,slot){return EXTRA.cap(date,slot)-(counts[date+'|'+slot]||0)-EXTRA.bused(date,slot)}
+function showLeft(date,t){return SHOW_CAP-(counts[date+'|show|'+t]||0)}
+
+/* ===== واجهات ===== */
+const V={};
+const STAFF=(()=>{try{if(/[?&]staff\b/.test(location.search))sessionStorage.setItem('rihla-staff','1');return sessionStorage.getItem('rihla-staff')==='1'}catch(e){return /[?&]staff\b/.test(location.search)}})();
+window.RIHLA={lang:()=>LANG.code,toast:m=>toast(m),i18n:e=>i18n(e),render:()=>render(),crowdNow:h=>crowdNow(h),CAP,SLOTS,t12,dname,counts:()=>counts,items:()=>[...mine.tickets,...allItems],od:()=>W.od||dkey(new Date()),today:()=>dkey(new Date())};
+for(const k of EXTRA.MINE)V[k]=()=>EXTRA.view(k);
+V.home=()=>{
+  const act=mine.tickets.filter(t=>t.status==='active').sort((a,b)=>(a.date+a.slot).localeCompare(b.date+b.slot));
+  const nx=act[0];const lv=crowdNow();
+  return `<section class="card" style="background:var(--dark);color:#F4EEE3;border:0">
+    <div class="mut" style="color:var(--gold)">مجمع الأديان · مصر القديمة</div>
+    <h1 style="font-size:clamp(24px,7vw,30px);margin:4px 0 8px">احجز زيارتك بموعد، وادخل بلا طوابير</h1>
+    <p style="margin:0 0 14px;color:#E6D9C4;font-size:15px">تذكرة واحدة على هاتفك تفتح البوابة وكل المحطات: الكنائس والكنيس والجامع والمتحف وجولة الواقع المعزز.</p>
+    <a class="btn" href="#book" style="display:flex;align-items:center;justify-content:center;text-decoration:none">احجز الآن</a></section>
+  ${nx?`<a href="#tickets" class="card" style="text-decoration:none;color:inherit;display:block"><div class="row"><b>زيارتك القادمة</b><span class="tag ok">مؤكدة</span></div>
+    <div style="font-size:18px;font-weight:700;margin-top:6px">${esc(dname(nx.date))} · ${t12(nx.slot)}</div><div class="mut">${esc(PKGS.find(p=>p.id===nx.pkg).name)} · ${nx.eg+nx.fr} زائر — اضغط لعرض رمز الدخول</div></a>`:''}
+  <section class="card"><div class="row"><b>المجمع الآن</b><span class="tag ${lv.cls}">${lv.txt}</span></div>
+    <div class="mut" style="margin-top:4px">${lv.tip}</div>
+    <a href="#map" style="display:inline-block;margin-top:8px;color:var(--acc);font-weight:700">افتح خريطة الازدحام</a></section>
+  <section class="grid2">
+    <a class="card" href="#services" style="text-decoration:none;color:inherit"><b>خزائن الحقائب</b><div class="mut">عند مخرج المترو · ${P.locker} ج</div></a>
+    <a class="card" href="#car" style="text-decoration:none;color:inherit"><b>الجراج والشحن</b><div class="mut">احجز مكانًا · ${P.park} ج/ساعة</div></a>
+    <a class="card" href="#services" style="text-decoration:none;color:inherit"><b>دراجة كهربائية</b><div class="mut">${P.bike} ج للرحلة</div></a>
+    <a class="card" href="#ops" style="text-decoration:none;color:inherit"><b>لوحة الحجوزات</b><div class="mut">الإشغال لكل موعد</div></a>
+  </section>
+  <p class="note">الأسعار والسعات من النموذج الاقتصادي للبحث (السيناريو الأساسي). الدفع هنا تجريبي ولا يُخصم أي مبلغ.</p>`;
+};
+
+V.book=()=>{
+  const days=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()+i);return dkey(d)});
+  if(!days.includes(W.date))W.date=days[0];
+  const now=new Date(),today=dkey(now);
+  const slots=SLOTS.map(s=>{const past=W.date===today&&+s.slice(0,2)<=now.getHours();const l=left(W.date,s),w=EXTRA.worship(W.date,s);return {s,past,l,w,full:!!w||l<W.eg+W.fr}});
+  if(W.slot&&slots.find(x=>x.s===W.slot&&(x.past||x.full)))W.slot=null;
+  const qt=quote(W);const n=W.eg+W.fr;
+  return `<h1 style="font-size:24px">احجز زيارتك</h1>
+  <section class="card"><b>1. اليوم</b><div class="chips" style="margin-top:8px">${days.map((k,i)=>`<button class="chip" data-date="${k}" aria-pressed="${k===W.date}">${i===0?'اليوم':i===1?'غدًا':esc(dname(k,{weekday:'long'}))}<br><small>${esc(dname(k,{day:'numeric',month:'short'}))}</small></button>`).join('')}</div></section>
+  <section class="card"><div class="row"><b>2. عدد الزوار</b><span class="mut">${n} زائر</span></div>
+    <div class="row" style="margin-top:10px"><span>مصري<br><small class="mut">الدخول مجاني</small></span><div class="step"><button data-st="eg,-1" aria-label="أقل">−</button><b>${W.eg}</b><button data-st="eg,1" aria-label="أكثر">+</button></div></div>
+    <div class="row" style="margin-top:10px"><span>أجنبي<br><small class="mut">رسم الموعد ${P.entry.usd} دولار</small></span><div class="step"><button data-st="fr,-1" aria-label="أقل">−</button><b>${W.fr}</b><button data-st="fr,1" aria-label="أكثر">+</button></div></div></section>
+  <section class="card"><div class="row"><b>3. موعد الدخول</b><span class="mut">${EXTRA.capText(W.date)||`سعة ${fmt(EXTRA.cap(W.date,SLOTS.find(s=>!EXTRA.slotShut(W.date,s))))} زائر لكل ساعة`}</span></div>
+    <div class="grid3" style="margin-top:10px">${slots.map(x=>{const r=x.l/CAP;const c=r<.15?'bad':r<.4?'warn':'ok';return `<button class="chip" data-slot="${x.s}" aria-pressed="${x.s===W.slot}" ${x.past||x.full?'disabled':''}>${t12(x.s)}<br><small>${x.past?'انتهى':x.w?x.w:EXTRA.slotShut(W.date,x.s)?(LANG.code==='en'?'Closed':'مغلق'):x.full?'ممتلئ':'متبقٍ '+fmt(x.l)}</small></button>`}).join('')}</div>${slots.some(x=>x.w)?`<p class="mut" style="margin:10px 0 0">${LANG.code==='en'?'These hours are kept for worshippers, who enter with no booking and no fee. Times are approximate and will be set with the religious authorities.':'هذه الساعات محجوزة للمصلين، ويدخلون بلا حجز ولا رسوم. المواقيت تقريبية وتُضبط مع الجهات الدينية.'}</p>`:''}</section>
+  <section class="card"><b>4. الباقة</b><div style="display:flex;flex-direction:column;gap:8px;margin-top:10px">${PKGS.map(p=>{return `<button class="opt" data-pkg="${p.id}" aria-pressed="${p.id===W.pkg}"><div class="row"><b>${p.name}</b>${p.bundle?'<span class="tag ok">خصم 15% على الخدمات</span>':''}</div><div class="mut">${p.desc}</div><div style="font-weight:700;margin-top:4px">${1?`أجنبي ${money(p.bundle?Math.round(p.parts.reduce((a,x)=>a+P[x].fr,0)*(1-BUNDLE_OFF)/5)*5:p.parts.reduce((a,x)=>a+P[x].fr,0),usdOf(p))} · مصري ${fmt(p.bundle?Math.round(p.parts.reduce((a,x)=>a+P[x].eg,0)*(1-BUNDLE_OFF)/5)*5:p.parts.reduce((a,x)=>a+P[x].eg,0))} ج`:''}</div></button>`}).join('')}</div></section>
+  <section class="card"><b>5. أضف العرض الليلي؟</b><div class="mut">الإسقاط الضوئي على حصن بابليون · ${SHOW_CAP} مقعد لكل عرض</div>
+    <div class="grid3" style="margin-top:10px"><button class="chip" data-show="" aria-pressed="${!W.show}">بدون</button>${SHOWS.map(s=>{const l=showLeft(W.date,s);return `<button class="chip" data-show="${s}" aria-pressed="${W.show===s}" ${l<n?'disabled':''}>${t12(s)}<br><small>${l<n?'ممتلئ':'متبقٍ '+l}</small></button>`}).join('')}</div></section>
+  <section class="card"><label for="nm"><b>6. اسم صاحب الحجز</b></label><input type="text" id="nm" value="${esc(W.name)}" placeholder="الاسم كما سيظهر على التذكرة" autocomplete="name" style="margin-top:8px"></section>
+  <section class="card"><b>الإجمالي</b>${qt.lines.map(l=>`<div class="row mut" style="margin-top:6px"><span>${esc(l[0])}</span><span style="white-space:nowrap">${money(l[1],l[2])}</span></div>`).join('')}
+    <div class="row" style="margin-top:10px;border-top:1px solid var(--line);padding-top:10px"><span>المطلوب</span><span class="price">${money(qt.tot,qt.usd)}</span></div>
+    <button class="btn" id="pay" style="margin-top:12px" ${!W.slot||!n?'disabled':''}>${!n?'أضف زائرًا واحدًا على الأقل':!W.slot?'اختر موعد الدخول':qt.tot||qt.usd?'ادفع وأكّد الحجز':'أكّد الحجز'}</button>
+    <p class="mut" style="margin:8px 0 0">دفع تجريبي: لا يُطلب رقم بطاقة ولا يُخصم أي مبلغ.</p></section>`;
+};
+
+V.tickets=()=>{
+  const list=mine.tickets.slice().sort((a,b)=>(b.status==='active')-(a.status==='active')||(a.date+a.slot).localeCompare(b.date+b.slot));
+  if(!list.length)return `<h1 style="font-size:24px">تذاكري</h1><div class="card" style="text-align:center"><p>لا توجد حجوزات بعد.</p><a class="btn" href="#book" style="display:flex;align-items:center;justify-content:center;text-decoration:none">احجز زيارتك الأولى</a></div>`;
+  return `<h1 style="font-size:24px">تذاكري</h1>`+list.map(t=>{const pk=PKGS.find(p=>p.id===t.pkg);const on=t.status==='active';return `<article class="ticket" style="${on?'':'opacity:.55'}">
+    <div class="row" style="color:var(--gold);font-size:13px"><span>${esc(pk.name)}</span><span>رقم <bdi translate="no">${esc(t.id)}</bdi></span></div>
+    <h2 style="font-size:22px;margin-top:6px">${esc(dname(t.date))}</h2>
+    <div style="font-size:18px">الدخول ${t12(t.slot)} – ${t12(pad(+t.slot.slice(0,2)+1)+':00')} · بوابة مار جرجس</div>
+    <div class="perf"></div>
+    ${on?`<div class="qr" data-qr="${esc(t.id)}"></div>`:'<div style="text-align:center;font-weight:700">أُلغي هذا الحجز</div>'}
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:12px;font-size:14px">
+      <span>الاسم: <bdi translate="no">${esc(t.name||'—')}</bdi></span><span>الزوار: ${t.eg} مصري، ${t.fr} أجنبي</span>
+      <span>العرض الليلي: ${t.show?t12(t.show):'لا'}</span><span>المدفوع: ${money(t.total,t.usd)}</span></div>
+    ${pk.parts.length>1?`<div style="margin-top:10px;font-size:13px;color:#E6D9C4">يشمل: ${pk.parts.map(x=>({entry:'الدخول',ar:'جولة AR',dome:'القاعة الغامرة',photo:'صورة تذكارية'}[x])).join(' · ')}</div>`:''}
+    ${on&&EXTRA.inAt(t.id)?`<div style="text-align:center;font-weight:700;margin-top:12px">${LANG.code==='en'?'Checked in':'تم الدخول'}</div>`:''}${on&&pk.parts.includes('ar')?EXTRA.inTicket(t):''}${on?EXTRA.ticketSponsor():''}${on&&!EXTRA.inAt(t.id)?`<button class="btn ghost" data-cancel="${esc(t.id)}" style="margin-top:12px;color:#F4EEE3;border-color:#5A4A3F">إلغاء الحجز</button>`:''}
+  </article>`}).join('');
+};
+
+function crowdNow(h=new Date().getHours()){const base=[0,0,0,0,0,0,0,0,0,.25,.45,.65,.8,.85,.75,.6,.5,.4,.3,.25,.2,0,0,0][h]||0;const real=((counts[dkey(new Date())+'|'+pad(h)+':00']||0)+EXTRA.bused(dkey(new Date()),pad(h)+':00'))/CAP;const v=Math.min(1,base+real*.5);
+  if(!v)return {v,cls:'ok',txt:'مغلق الآن',tip:'مواعيد الزيارة من 9 ص حتى 6 م. احجز موعد الغد مبكرًا.'};
+  return v>.75?{v,cls:'bad',txt:'مزدحم',tip:'ابدأ بكنيس بن عزرا وأجّل الكنيسة المعلقة ساعة.'}:v>.5?{v,cls:'warn',txt:'متوسط',tip:'الانتظار عند البوابة نحو 8 دقائق.'}:{v,cls:'ok',txt:'هادئ',tip:'وقت مناسب للزيارة الآن.'}}
+V.map=()=>{const c=crowdNow();return `<h1 style="font-size:24px">الخريطة والازدحام</h1>
+  <p class="note">مستويات الازدحام هنا محاكاة حسب ساعة اليوم وحجوزات التطبيق؛ في التشغيل الحقيقي تأتي من كاميرات العدّ.</p>
+  <section class="card" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px">${ZONES.map(([n,f,sp])=>{const v=c.v*f;const k=!c.v?['var(--okBg)','var(--ok)','مغلق']:v>.85?['#8E3F1F','#fff','حرج']:v>.65?['var(--badBg)','var(--bad)','مزدحم']:v>.4?['var(--warnBg)','var(--warn)','متوسط']:['var(--okBg)','var(--ok)','هادئ'];return `<div class="zone" style="grid-column:span ${sp};background:${k[0]};color:${k[1]}"><span>${n}</span><span style="font-weight:500">${k[2]}</span></div>`}).join('')}</section>
+  <section class="card"><b>مسار مقترح يتجنب الزحام</b><ol style="margin:8px 0 0;padding-inline-start:20px">${(c.v>.5?['كنيس بن عزرا','كنيسة أبي سرجة','المتحف القبطي','جامع عمرو بن العاص','الكنيسة المعلقة (بعد ساعة)']:['الكنيسة المعلقة','المتحف القبطي','كنيسة أبي سرجة','كنيس بن عزرا','جامع عمرو بن العاص']).map(x=>`<li>${x}</li>`).join('')}</ol></section>${EXTRA.inMap()}`};
+
+V.services=()=>{const s=mine.svc;const bikeMin=s.bike?Math.max(1,Math.round((Date.now()-s.bike.at)/60000)):0;
+  return `<h1 style="font-size:24px">الخدمات</h1>
+  ${EXTRA.tour()}
+  ${whoSw()}
+  <section class="card"><div class="row"><b>واي فاي المجمع المجاني</b><span class="tag ${s.wifi?'ok':'warn'}">${s.wifi?'متصل':'غير متصل'}</span></div><div class="mut">شبكة مجانية برعاية شركة اتصالات</div>
+    <button class="btn ${s.wifi?'ghost':'out'}" data-act="wifi" style="margin-top:10px">${s.wifi?'قطع الاتصال':'اتصل الآن'}</button></section>
+  <section class="card"><div class="row"><b>خزانة الحقائب</b><span class="mut">${tag('locker')} للاستخدام</span></div>
+    ${s.locker?`<div style="margin-top:8px;font-size:18px;font-weight:700">خزانة رقم ${s.locker.no} · الرمز ${esc(s.locker.code)}</div><div class="mut">${esc(s.locker.place)} · منذ ${new Date(s.locker.at).toLocaleTimeString(LOC(),{hour:'numeric',minute:'2-digit'})}</div>
+      <div class="grid2" style="margin-top:10px"><button class="btn" data-act="lockOpen">افتح الخزانة</button><button class="btn ghost" data-act="lockEnd">أنهِ الاستخدام</button></div>`
+    :`<div class="grid2" style="margin-top:10px"><button class="btn out" data-act="lock" data-p="مخرج مترو مار جرجس">عند المترو</button><button class="btn out" data-act="lock" data-p="مركز الزوار">مركز الزوار</button></div>`}</section>
+  <section class="card"><div class="row"><b>دراجة كهربائية</b><span class="mut">${tag('bike')} للرحلة</span></div><div class="mut">إلى متحف الحضارة وعين الصيرة</div>
+    ${s.bike?`<div style="margin-top:8px;font-weight:700">رحلتك جارية · دراجة ${esc(s.bike.no)} · ${bikeMin} دقيقة</div><button class="btn" data-act="bikeEnd" style="margin-top:10px">أنهِ الرحلة وادفع ${tag('bike')}</button>`
+    :`<button class="btn out" data-act="bike" style="margin-top:10px">افتح دراجة</button>`}</section>
+  <section class="card"><b>صورك من نقاط التصوير</b><div class="mut">تُحذف الصور غير المشتراة تلقائيًا</div>
+    <div class="grid3" style="margin-top:10px">${['البرج الروماني','الكنيسة المعلقة','ساحة الجامع'].map((n,i)=>{const got=mine.orders.some(o=>o.k==='photo'+i);return `<div><div style="aspect-ratio:1;border-radius:10px;background:${['#E3CBB8','#D9C29A','#CFE0D3'][i]};display:flex;align-items:flex-end;padding:6px;font-size:12px;color:#2B2420;font-weight:600">${n}</div><button class="btn ${got?'ghost':'out'}" data-act="photo" data-i="${i}" style="margin-top:6px;min-height:44px;font-size:13px" ${got?'disabled':''}>${got?'مشتراة':tag('photo')}</button></div>`}).join('')}</div></section>
+  <section class="grid2">
+    <div class="card"><b>زيارة افتراضية</b><div class="mut">جولة كاملة من نموذج HBIM</div><button class="btn out" data-act="buy" data-k="virt" style="margin-top:10px">${tag('virt')}</button></div>
+    <div class="card"><b>مجسم مطبوع</b><div class="mut">البرج الروماني · تشطيب يدوي</div><button class="btn out" data-act="buy" data-k="model" style="margin-top:10px">${tag('model')}</button></div>
+  </section>
+  <a class="card" href="#car" style="text-decoration:none;color:inherit"><div class="row"><b>الجراج والشحن والشاتل</b><span style="color:var(--acc);font-weight:700">افتح</span></div></a>
+  ${EXTRA.inServices()}
+  ${mine.orders.length?`<section class="card"><b>مشترياتي</b><table>${mine.orders.slice().reverse().map(o=>`<tr><td>${esc(o.t)}</td><td class="n">${money(o.p,o.u)}</td></tr>`).join('')}<tr><th>الإجمالي</th><th class="n" style="text-align:end">${money(mine.orders.reduce((a,o)=>a+o.p,0),mine.orders.reduce((a,o)=>a+(o.u||0),0))}</th></tr></table></section>`:''}`};
+
+V.car=()=>{const s=mine.svc;const g=s.garage;const ch=s.charge;let pc=0;if(ch){pc=Math.min(100,ch.start+Math.floor((Date.now()-ch.at)/3000))}
+  const days=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()+i);return dkey(d)});
+  const gl=GARAGE-(counts[(g?g.date:days[0])+'|garage']||0);
+  return `<h1 style="font-size:24px">الجراج والشحن والشاتل</h1>
+  ${whoSw()}
+  <section class="card"><div class="row"><b>الجراج الآلي</b><span class="mut">${GARAGE} مكان · ${P.park} ج/ساعة</span></div>
+  ${g?`<div style="margin-top:8px;font-size:18px;font-weight:700">${esc(dname(g.date))} · ${t12(g.time)}</div><div class="mut">${g.hours} ساعات · المتوقع ${fmt(g.hours*P.park)} ج · رمز الدخول <bdi translate="no">${esc(g.code)}</bdi></div>
+    <div class="grid2" style="margin-top:10px"><button class="btn" data-act="carReq">اطلب سيارتي</button><button class="btn ghost" data-act="garEnd">إلغاء</button></div>`
+  :`<div class="chips" style="margin-top:8px">${days.map((k,i)=>`<button class="chip" data-gd="${k}" aria-pressed="${k===(W.gd||days[0])}">${i===0?'اليوم':i===1?'غدًا':esc(dname(k,{weekday:'short'}))}</button>`).join('')}</div>
+    <div class="grid3" style="margin-top:8px">${['09:00','11:00','13:00','15:00','17:00','19:00'].map(t=>`<button class="chip" data-gt="${t}" aria-pressed="${t===W.gt}">${t12(t)}</button>`).join('')}</div>
+    <div class="row" style="margin-top:10px"><span>المدة</span><div class="step"><button data-gh="-1" aria-label="أقل">−</button><b>${W.gh||3}</b><button data-gh="1" aria-label="أكثر">+</button></div></div>
+    <button class="btn" data-act="gar" style="margin-top:10px" ${W.gt?'':'disabled'}>${W.gt?'احجز مكانًا · '+fmt((W.gh||3)*P.park)+' ج':'اختر وقت الوصول'}</button>`}</section>
+  <section class="card"><div class="row"><b>شحن السيارة الكهربائية</b><span class="mut">${P.evN} / ${P.evF} ج لكل ك.و.س</span></div>
+  ${ch?`<div class="row" style="margin-top:10px"><span style="font-size:22px;font-weight:700">${pc}%</span><span class="mut">${ch.fast?'شاحن سريع':'شاحن عادي'} · محاكاة</span></div><div class="bar" style="margin-top:6px"><i style="width:${pc}%"></i></div>
+    <button class="btn ${pc>=100?'':'ghost'}" data-act="chEnd" style="margin-top:10px">${pc>=100?'اكتمل — ادفع ':'أوقف الشحن وادفع '}${fmt(Math.max(0,pc-ch.start)*.6*(ch.fast?P.evF:P.evN))} ج</button>`
+  :`<div class="grid2" style="margin-top:10px"><button class="btn out" data-act="ch" data-f="0">شحن عادي</button><button class="btn out" data-act="ch" data-f="1">شحن سريع</button></div>`}</section>
+  <section class="card"><div class="row"><b>الشاتل الكهربائي</b><span class="mut">${tag('shuttle')} للرحلة</span></div><div class="mut">الجراج ← مركز الزوار ← بوابة مار جرجس ← جامع عمرو</div>
+    <div style="margin-top:6px;font-weight:700">الرحلة التالية بعد ${10-new Date().getMinutes()%10} دقائق</div><button class="btn out" data-act="buy" data-k="shuttle" style="margin-top:10px">اشترِ تذكرة شاتل</button></section>
+  <p class="note">الشحن هنا محاكاة تتقدم 1% كل 3 ثوانٍ، والسعة 0.6 ك.و.س لكل 1%.</p>`};
+
+V.ops=()=>{const days=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()+i);return dkey(d)});const d=W.od||days[0];
+  const tot=SLOTS.reduce((a,s)=>a+(counts[d+'|'+s]||0)+EXTRA.bused(d,s),0);
+  return `<h1 style="font-size:24px">لوحة الحجوزات</h1><p class="mut" style="margin:0">${cloud?'كل حجوزات مستخدمي التطبيق، تتحدث لحظيًا':'حجوزات هذا الجهاز فقط'}</p>
+  <div class="chips">${days.map((k,i)=>`<button class="chip" data-od="${k}" aria-pressed="${k===d}">${i===0?'اليوم':esc(dname(k,{weekday:'short',day:'numeric'}))}</button>`).join('')}</div>
+  <section class="card"><div class="row"><b>${esc(dname(d))}</b><span class="price" style="font-size:22px">${fmt(tot)} زائر</span></div>
+  ${SLOTS.map(s=>{const n=(counts[d+'|'+s]||0)+EXTRA.bused(d,s),cp=EXTRA.cap(d,s);return `<div style="margin-top:10px"><div class="row" style="font-size:14px"><span>${t12(s)}</span><span>${EXTRA.worship(d,s)||(EXTRA.slotShut(d,s)?(LANG.code==='en'?'Closed':'مغلق')+(n?' · '+fmt(n):''):fmt(n)+' / '+fmt(cp))}</span></div><div class="bar"><i style="width:${cp?Math.min(100,n/cp*100):0}%"></i></div></div>`}).join('')}</section>
+  <section class="card"><b>العرض الليلي</b>${SHOWS.map(s=>{const n=counts[d+'|show|'+s]||0;return `<div style="margin-top:10px"><div class="row" style="font-size:14px"><span>${t12(s)}</span><span>${n} / ${SHOW_CAP}</span></div><div class="bar"><i style="width:${n/SHOW_CAP*100}%"></i></div></div>`}).join('')}
+  <div class="row" style="margin-top:12px;font-size:14px"><span>حجوزات الجراج</span><b>${counts[d+'|garage']||0} / ${GARAGE}</b></div></section>${STAFF?EXTRA.inOps():''}`};
+
+/* ===== التوجيه ===== */
+let cur='home';
+const softRender=()=>EXTRA.soft();
+function render(){
+  const h=(location.hash||'#home').slice(1),prev=cur,stn=/^st-\d+$/.test(h)&&EXTRA.station('#'+h);if(stn)return EXTRA.openStation(stn);cur=V[h]&&(STAFF||!['count','sim','data','spedit'].includes(h))?h:'home';const par=EXTRA.PARENT[cur];
+  $('#view').innerHTML=V[cur]();i18n($('#view'));
+  document.querySelectorAll('.nav a').forEach(a=>a.setAttribute('aria-current',a.dataset.v===cur||(cur==='car'&&a.dataset.v==='services')||(cur==='ops'&&a.dataset.v==='home')||(par&&a.dataset.v===(par==='ops'?'home':par))?'page':'false'));
+  document.querySelectorAll('[data-qr]').forEach(el=>{const id=el.dataset.qr;const t=mine.tickets.find(x=>x.id===id);const txt='MAD|'+id+'|'+t.date+'|'+t.slot+'|'+(t.eg+t.fr);
+    try{new QRCode(el,{text:txt,width:180,height:180,colorDark:'#2B2420',colorLight:'#ffffff'})}catch(e){el.textContent=txt;el.style.color='#2B2420'}});
+  EXTRA.after(cur,prev);
+}
+addEventListener('hashchange',()=>{render();scrollTo(0,0)});
+
+let tt;function toast(m){const t=$('#toast');t.textContent=m;i18n(t);t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
+function sheet(html){$('#shBody').innerHTML=html;i18n($('#shBody'));$('#sheet').classList.add('on');const b=$('#shBody button');b&&b.focus()}
+$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet'||e.target.dataset.close!==undefined)$('#sheet').classList.remove('on')});
+addEventListener('keydown',e=>{if(e.key==='Escape')$('#sheet').classList.remove('on')});
+
+$('#view').addEventListener('input',e=>{if(e.target.id==='nm')W.name=e.target.value});
+$('#view').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.date){W.date=d.date;W.slot=null;W.show=null;return render()}
+  if(d.slot){W.slot=d.slot;return render()}
+  if(d.st){const [k,v]=d.st.split(',');W[k]=Math.max(0,Math.min(20,W[k]+(+v)));return render()}
+  if(d.pkg){W.pkg=d.pkg;return render()}
+  if(d.show!==undefined){W.show=d.show||null;return render()}
+  if(d.od){W.od=d.od;return render()}
+  if(d.who){W.who=d.who;return render()}
+  if(d.gd){W.gd=d.gd;return render()}
+  if(d.gt){W.gt=d.gt;return render()}
+  if(d.gh){W.gh=Math.max(1,Math.min(12,(W.gh||3)+(+d.gh)));return render()}
+  if(b.id==='pay'){const qt=quote(W);
+    sheet(`<h2 id="shT" style="font-size:20px">تأكيد الحجز</h2><div>${esc(dname(W.date))} · ${t12(W.slot)}<br>${esc(PKGS.find(p=>p.id===W.pkg).name)} · ${W.eg+W.fr} زائر${W.show?' · العرض الليلي '+t12(W.show):''}</div>
+      <div class="row"><span>المبلغ</span><span class="price">${money(qt.tot,qt.usd)}</span></div><p class="note" style="margin:0">دفع تجريبي لعرض البحث. لا يُطلب رقم بطاقة ولا يُخصم أي مبلغ.</p>
+      <button class="btn" data-confirm="1">${qt.tot||qt.usd?'ادفع وأكّد':'أكّد الحجز'}</button><button class="btn ghost" data-close>رجوع</button>`);return}
+  if(d.cancel){const t=mine.tickets.find(x=>x.id===d.cancel);sheet(`<h2 id="shT" style="font-size:20px">إلغاء الحجز <bdi translate="no">${esc(t.id)}</bdi>؟</h2><p style="margin:0">سيُفرج عن ${t.eg+t.fr} مقعد في موعد ${t12(t.slot)}. لا يمكن التراجع.</p><button class="btn" data-docancel="${esc(t.id)}">نعم، ألغِ الحجز</button><button class="btn ghost" data-close>لا، ارجع</button>`);return}
+  if(d.act)return act(d.act,d,b);
+});
+$('#shBody').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.lc){$('#sheet').classList.remove('on');return setLang({code:b.dataset.lc,name:b.dataset.ln,dir:b.dataset.ld})}
+  if(b.dataset.anyl){const name=$('#anyL').value.trim().slice(0,40);if(!name)return;
+    if(!sample){toast('الترجمة لأي لغة تحتاج تسجيل الدخول إلى Claude');return}
+    b.disabled=true;b.textContent='جارٍ تجهيز اللغة…';
+    try{const v=await sample.json(`The user wants the app in this language: "${name}". Return only JSON {"code":"<BCP 47 language tag>","name":"<the language's own name for itself>","dir":"rtl or ltr"}.`,{modelTier:'quick'});
+      if(!v||!v.code||!/^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$/.test(v.code))throw 0;$('#sheet').classList.remove('on');setLang({code:v.code,name:String(v.name||name).slice(0,30),dir:v.dir==='rtl'?'rtl':'ltr'})}
+    catch(err){b.disabled=false;b.textContent='ترجم التطبيق';toast('لم أتعرف على هذه اللغة، جرّب اسمًا آخر')}return}
+  if(b.dataset.confirm){const qt=quote(W);if(EXTRA.worship(W.date,W.slot)||left(W.date,W.slot)<W.eg+W.fr){$('#sheet').classList.remove('on');toast('الموعد امتلأ للتو، اختر موعدًا آخر');return render()}
+    const t={id:'MA-'+uidGen(),date:W.date,slot:W.slot,eg:W.eg,fr:W.fr,pkg:W.pkg,show:W.show,name:W.name.trim().slice(0,60),total:qt.tot,usd:qt.usd,status:'active',at:Date.now()};
+    mine.tickets.push(t);if(!cloud)recountLocal();else addCounts([t]);save();$('#sheet').classList.remove('on');W.slot=null;W.show=null;toast('تم الحجز! تذكرتك جاهزة');location.hash='tickets';return}
+  if(b.dataset.docancel){const t=mine.tickets.find(x=>x.id===b.dataset.docancel);t.status='cancelled';if(!cloud)recountLocal();save();$('#sheet').classList.remove('on');toast('أُلغي الحجز');render()}
+});
+
+function order(k,t,p,u=0){mine.orders.push({k,t,p,u,at:Date.now()});save()}
+function act(a,d){const s=mine.svc;
+  if(a==='wifi'){s.wifi=!s.wifi;save();toast(s.wifi?'متصل بالشبكة المجانية':'تم قطع الاتصال')}
+  if(a==='lock'){s.locker={no:1+Math.floor(Math.random()*100),code:String(1000+Math.floor(Math.random()*9000)),place:d.p,at:Date.now()};order('locker','خزانة حقائب — '+d.p,...pay('locker'));toast('تم حجز الخزانة')}
+  if(a==='lockOpen')toast('فُتح باب الخزانة رقم '+s.locker.no);
+  if(a==='lockEnd'){s.locker=null;save();toast('انتهى استخدام الخزانة')}
+  if(a==='bike'){s.bike={no:'B'+(10+Math.floor(Math.random()*30)),at:Date.now()};save();toast('فُتح قفل الدراجة، رحلة سعيدة')}
+  if(a==='bikeEnd'){order('bike','رحلة دراجة كهربائية',...pay('bike'));s.bike=null;save();toast('انتهت الرحلة')}
+  if(a==='photo'){order('photo'+d.i,'صورة تذكارية — '+['البرج الروماني','الكنيسة المعلقة','ساحة الجامع'][d.i],...pay('photo'));toast('تم شراء الصورة')}
+  if(a==='buy'){const m={virt:['تذكرة زيارة افتراضية'],model:['مجسم مطبوع — البرج الروماني'],shuttle:['تذكرة شاتل']}[d.k];order(d.k,m[0],...pay(d.k));toast('تم: '+m[0])}
+  if(a==='gar'){const days0=dkey(new Date());s.garage={date:W.gd||days0,time:W.gt,hours:W.gh||3,code:'G-'+uidGen()};counts[s.garage.date+'|garage']=(counts[s.garage.date+'|garage']||0)+1;save();toast('تم حجز مكان في الجراج')}
+  if(a==='garEnd'){counts[s.garage.date+'|garage']=Math.max(0,(counts[s.garage.date+'|garage']||1)-1);s.garage=null;save();toast('أُلغي حجز الجراج')}
+  if(a==='carReq')toast('الروبوت يُحضر سيارتك، جاهزة خلال 3 دقائق');
+  if(a==='ch'){s.charge={fast:d.f==='1',start:20+Math.floor(Math.random()*30),at:Date.now()};save();toast('بدأ الشحن')}
+  if(a==='chEnd'){const ch=s.charge;const pc=Math.min(100,ch.start+Math.floor((Date.now()-ch.at)/3000));const kwh=Math.max(0,pc-ch.start)*.6;order('ev','شحن '+kwh.toFixed(1)+' ك.و.س',kwh*(ch.fast?P.evF:P.evN));s.charge=null;save();toast('تم الدفع')}
+  render();
+}
+setInterval(()=>{if(cur==='car'&&mine.svc.charge||cur==='services'&&mine.svc.bike)render()},3000);
+document.documentElement.lang=LANG.code;document.documentElement.dir=LANG.dir||'rtl';
+window.claude?.hot?.snapshot?.(()=>({w:W,x:EXTRA.hot.get()}));
+window.claude?.hot?.ready?.(d=>{if(!d||!d.w)return;Object.assign(W,d.w);EXTRA.hot.set(d.x);softRender()});
+render();setSync();showTrState('');i18nAll();
+(async()=>{try{if(window.claude&&claude.use){sample=await claude.use('sample');if(missing.size)queueTr()}}catch(e){}})();
+
+/* ===== السحابة ===== */
+(async()=>{
+  const timer=setTimeout(()=>{if(!cloud)setSync()},10000);
+  try{
+    if(!window.claude||!claude.use){setSync();return}
+    db=await claude.use('db');const user=await claude.use('user');
+    if(!db||!user){setSync();return}
+    uid=await user.id();if(!uid){setSync();return}
+    const snap=await db.collection('data/users/'+uid).doc('state').get();
+    if(snap.exists){mine=Object.assign(blank(),JSON.parse(JSON.stringify(snap.data())))}
+    cloud=true;clearTimeout(timer);setSync();
+    if(LANG.code!=='ar'&&LANG.code!=='en'){try{const sn=await db.doc('i18n/'+LANG.code).get();if(sn.exists)DICT[LANG.code]=Object.assign({},sn.data().t||{},DICT[LANG.code]||{})}catch(e){}}
+    if(!snap.exists&&!snap.metadata?.fromCache&&mine.tickets.length)save();
+    const unsub=db.collection('bookings').onSnapshot(qs=>{counts={};allItems=[];for(const dc of qs.docs){const v=dc.data()||{};for(const t of v.items||[])allItems.push(t);addCounts(v.items);if(v.garage&&v.garage.date)counts[v.garage.date+'|garage']=(counts[v.garage.date+'|garage']||0)+1}
+      softRender()},()=>{});
+    softRender();
+  }catch(e){setSync()}
+})();
+}
+</script>
+<!-- © 2026 أصحاب مشروع رحلة الأديان. كل الحقوق محفوظة، عدا الصور المنسوبة لأصحابها. -->
+</body>
+</html>
